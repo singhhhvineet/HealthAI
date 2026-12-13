@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block title %}{{ p.name }}{% endblock %}{% block crumb %}{{ p.name }}{% endblock %}{% block content %}<a class="back" href="/patients">← People & records</a><div class="profilehead"><div><div class="eyebrow">{{ p.code }}</div><h1>{{ p.name }}</h1><p class="lead">{{ p.age }} years{% if p.sex %} · {{ p.sex }}{% endif %} · Profile created {{ p.created }}</p></div><div class="profileactions"><a class="button secondary" href="/patients/{{ p.id }}/report.pdf">↓ Download PDF</a><a class="button primary" href="/patients/{{ p.id }}/reading">＋ Add measurement</a><form method="post" action="/patients/{{ p.id }}/delete" onsubmit="return confirm('Delete {{ p.name|e }} and all of this patient’s measurement history? This cannot be undone.');" style="display:inline"><button class="button secondary" type="submit" style="border-color:#c45b55;color:#a83d38">Delete patient</button></form></div></div><section class="wellness-report" id="wellness-report" aria-labelledby="wellness-title">
+  <div class="report-topline">
+    <div>
+      <div class="eyebrow">PERSONAL WELLNESS REPORT</div>
+      <p class="report-subtitle">A plain-language review of the latest recorded measurements</p>
+    </div>
+    <a class="button secondary report-download" href="/patients/{{ p.id }}/report.pdf">↓ Download full report</a>
+  </div>
+  <h2 id="wellness-title">{{ report.headline }}</h2>
+  {% if readings %}
+    <p class="report-summary">{{ report.summary }}</p>
+    <div class="report-focus">
+      <h3>What to focus on next</h3>
+      <ul>{% for item in report.focus %}<li>{{ item }}</li>{% endfor %}</ul>
+    </div>
+    <div class="report-guidance {% if report.urgent %}urgent{% elif report.doctor %}review{% endif %}">
+      <b>{% if report.urgent %}Urgent medical guidance{% elif report.doctor %}Healthcare follow-up{% else %}General guidance{% endif %}</b>
+      <p>{{ report.doctor_text }}</p>
+    </div>
+    <p class="report-generated">Based on the latest entry: {{ readings[0].recorded|display_datetime }}. Add a new measurement to refresh this report.</p>
+  {% else %}
+    <p class="report-summary">There are no measurements to review yet. Add the person's first health entry to generate a personal wellness report.</p>
+    <a class="button primary" href="/patients/{{ p.id }}/reading">＋ Add first measurement</a>
+  {% endif %}
+  <small>This is informational guidance based only on recorded information. It is not a diagnosis, medical clearance or substitute for a qualified healthcare professional.</small>
+</section><div class="sectionhead"><div><div class="eyebrow">HEALTH RECORD</div><h2>Measurement history</h2></div><span class="count">{{ readings|length }} entries</span></div><div class="tablewrap"><table><thead><tr><th>DATE & TIME</th><th>HEIGHT</th><th>WEIGHT</th><th>BMI</th><th>BLOOD PRESSURE</th><th>GLUCOSE</th><th>SLEEP</th></tr></thead><tbody>{% for r in readings %}<tr><td>{{ r.recorded|display_datetime }}</td><td>{{ r.height }} cm</td><td>{{ r.weight }} kg</td><td><b>{{ r.bmi }}</b><small>{{ r.category }}</small></td><td>{{ r.systolic or '—' }}{% if r.diastolic %}/{{ r.diastolic }}{% endif %}</td><td>{{ r.glucose or '—' }}</td><td>{{ r.sleep or '—' }}{% if r.sleep %} h{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="empty">No measurements recorded. Add the first reading to start a timeline.</td></tr>{% endfor %}</tbody></table></div>{% if p.notes %}<div class="notesbox"><b>Profile notes</b><p>{{ p.notes }}</p></div>{% endif %}<p class="disclaimer">BMI is a screening calculation, not a diagnosis. Adult reference categories are not appropriate for children and adolescents. This record does not replace professional healthcare.</p>{% endblock %}
